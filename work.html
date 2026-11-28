@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>see before making - مساحة العمل</title>
+    <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- crossorigin هون حتى أداة الصورة تقدر تقرا الخط وتحطو بالصورة -->
+    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400..700&display=swap" rel="stylesheet" crossorigin="anonymous" />
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <link rel="stylesheet" href="assets/css/blocks.css" />
+    <link rel="stylesheet" href="assets/css/work.css" />
+    <link rel="stylesheet" href="assets/css/manual.css" />
+    <link rel="stylesheet" href="assets/css/ui.css" />
+    <!-- الوضع الغامق وبسيط/متقدّم قبل ما تنرسم الصفحة (حتى ما ترمش) -->
+    <script>
+      try {
+        var t = localStorage.getItem('sbm.theme');
+        if (t) document.documentElement.dataset.theme = t;
+        document.documentElement.dataset.level = localStorage.getItem('sbm.level') || 'simple';
+      } catch (e) {}
+    </script>
+  </head>
+  <body class="work-page">
+    <header class="work-header">
+      <a href="index.html" class="back-link" data-tip="رجوع للصفحة الرئيسية. شغلك محفوظ."><span aria-hidden="true">→</span> الرئيسية</a>
+      <h1 class="sr-only">مساحة العمل</h1>
+
+      <!-- المشاريع -->
+      <div class="proj" id="proj">
+        <button type="button" class="proj-btn" id="proj-btn" aria-expanded="false" aria-controls="proj-menu" data-tip="مشاريعك: افتح تصميم تاني، اعمل واحد جديد، أو غيّر الاسم">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>
+          <span class="proj-name" id="proj-name">تصميم</span>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+        </button>
+        <span class="saved" id="saved" aria-live="polite"></span>
+        <div class="proj-menu" id="proj-menu" hidden></div>
+      </div>
+
+      <div class="work-actions">
+        <div class="seg" role="group" aria-label="حجم الشاشة">
+          <button type="button" data-device="desktop" aria-pressed="true" aria-label="كمبيوتر" data-tip="شوف صفحتك كأنها على شاشة كمبيوتر">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" /><line x1="8" y1="21" x2="16" y2="21" /><line x1="12" y1="17" x2="12" y2="21" /></svg>
+            <span class="lbl">كمبيوتر</span>
+          </button>
+          <button type="button" data-device="mobile" aria-pressed="false" aria-label="جوال" data-tip="شوف صفحتك كأنها على جوال">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" /><line x1="12" y1="18" x2="12.01" y2="18" /></svg>
+            <span class="lbl">جوال</span>
+          </button>
+        </div>
+        <button type="button" class="tool-btn adv" id="btn-3d" aria-pressed="false" aria-label="عرض 3D" data-tip="بيميّل الصفحة وبيبيّن كل قسم كطبقة لحالها">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><polyline points="3.27 6.96 12 12.01 20.73 6.96" /><line x1="12" y1="22.08" x2="12" y2="12" /></svg>
+          <span class="lbl">3D</span>
+        </button>
+        <button type="button" class="tool-btn" id="btn-compare" hidden aria-label="قبل وبعد" data-tip="قارن صورة موقعك الأصلية بتعديلك">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><line x1="12" y1="3" x2="12" y2="21" /></svg>
+          <span class="lbl">قبل / بعد</span>
+        </button>
+        <button type="button" class="tool-btn icon-only" id="btn-theme" aria-label="الوضع الغامق" data-tip="خلّي مساحة العمل غامقة"></button>
+        <button type="button" class="level" id="btn-level" role="switch" aria-checked="false" data-tip="بيبيّن أدوات وخيارات أكتر للمحترفين: أرقام، مسافات، تدرّجات، ظلال...">
+          <span class="level-track" aria-hidden="true"><i></i></span>
+          <span class="lbl">متقدّم</span>
+        </button>
+        <button type="button" class="tool-btn is-primary" id="btn-export" aria-label="تصدير" data-tip="احفظ تصميمك صورة PNG أو JPG أو ملف PDF، أو انسخو">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+          <span class="lbl">تصدير</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace" id="workspace" data-mode="ready">
+      <!-- ========== جاهز: المعاينة ========== -->
+      <div class="canvas" id="canvas">
+        <div class="stage" id="stage" data-device="desktop">
+          <div class="pv page" id="page"></div>
+        </div>
+      </div>
+
+      <!-- ========== يدوي: لوحة الرسم ========== -->
+      <div class="m-wrap" id="m-wrap" data-tool="select" hidden>
+        <div class="m-canvas" id="m-canvas">
+          <div class="m-stage" id="m-stage">
+            <div class="artboard" id="artboard"></div>
+          </div>
+        </div>
+
+        <!-- لما الصفحة فاضية -->
+        <div class="m-empty" id="m-empty" hidden>
+          <strong>عندك موقع؟</strong>
+          <span>صوّرو والصق الصورة هون (Ctrl+V)، أو اسحبها لهون، وعدّل عليها دغري.</span>
+          <button type="button" class="tool-btn is-primary" data-shot>حط صورة موقعك</button>
+          <small>أو ارسم من الصفر بالـ +</small>
+        </div>
+
+        <!-- زر + والعناصر -->
+        <div class="m-fab-box">
+          <div class="m-menu" id="m-menu" role="menu" hidden></div>
+          <button type="button" class="m-fab" id="m-fab" aria-expanded="false" aria-controls="m-menu" aria-label="زيد عنصر" data-tip="زيد: صورة موقعك، مربع، كتابة، زر، أيقونة...">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+          </button>
+        </div>
+
+        <!-- رجوع، وتكبير وتصغير -->
+        <div class="m-bar" role="toolbar" aria-label="الرجوع والتكبير">
+          <button type="button" class="icon-btn" id="m-undo" aria-label="رجوع خطوة (Ctrl+Z)" data-tip="رجوع خطوة لورا (Ctrl+Z)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 14 4 9 9 4" /><path d="M20 20v-7a4 4 0 0 0-4-4H4" /></svg>
+          </button>
+          <button type="button" class="icon-btn" id="m-redo" aria-label="رجّع اللي لغيتو (Ctrl+Y)" data-tip="رجّع الخطوة اللي لغيتها (Ctrl+Y)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 14 20 9 15 4" /><path d="M4 20v-7a4 4 0 0 1 4-4h12" /></svg>
+          </button>
+          <span class="m-bar-sep"></span>
+          <button type="button" class="icon-btn" id="m-zoom-out" aria-label="صغّر">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12" /></svg>
+          </button>
+          <output class="m-zoom-val" id="m-zoom-val">100%</output>
+          <button type="button" class="icon-btn" id="m-zoom-in" aria-label="كبّر">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+          </button>
+          <button type="button" class="m-fit" id="m-zoom-fit" data-tip="رجّع الصفحة على قد المكان">ملائم</button>
+        </div>
+      </div>
+
+      <!-- ========== اللوحة (عاليسار) ========== -->
+      <aside class="panel" aria-label="لوحة التصميم">
+        <div class="mode-switch" role="group" aria-label="طريقة البناء">
+          <button type="button" data-mode="ready" aria-pressed="true" data-tip="جاهز: بتركّب صفحتك من قطع جاهزة (شريط، واجهة، بطاقات...) وبتغيّر شكلها وألوانها">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1" /><rect x="14" y="3" width="7" height="5" rx="1" /><rect x="14" y="12" width="7" height="9" rx="1" /><rect x="3" y="16" width="7" height="5" rx="1" /></svg>
+            جاهز
+          </button>
+          <button type="button" data-mode="manual" aria-pressed="false" data-tip="يدوي: صفحة فاضية أو صورة موقعك، بترسم وبتعدّل عليها بإيدك">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+            يدوي
+          </button>
+        </div>
+
+        <button type="button" class="tool-btn new-page" id="btn-new" data-tip="بتمسح الصفحة وبتبلّش من جديد (فيك ترجّع القديمة). لتصميم تاني كامل: المشاريع فوق">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="12" y1="18" x2="12" y2="12" /><line x1="9" y1="15" x2="15" y2="15" /></svg>
+          صفحة جديدة
+        </button>
+
+        <!-- ========== لوحة «جاهز» ========== -->
+        <div class="mode-panel" id="ready-panel" data-for="ready">
+          <div class="tabs tabs-4" role="tablist" aria-label="أقسام اللوحة">
+            <button type="button" role="tab" class="tab" id="tab-blocks" aria-selected="true" aria-controls="panel-blocks" data-tip="كل القطع اللي فيك تزيدها لصفحتك">القطع</button>
+            <button type="button" role="tab" class="tab" id="tab-section" aria-selected="false" aria-controls="panel-section" tabindex="-1" data-tip="غيّر القسم اللي كبست عليه بالصفحة: شكلو وخلفيتو">القسم</button>
+            <button type="button" role="tab" class="tab" id="tab-style" aria-selected="false" aria-controls="panel-style" tabindex="-1" data-tip="ألوان وخطوط وأزرار كل الصفحة">الشكل</button>
+            <button type="button" role="tab" class="tab" id="tab-order" aria-selected="false" aria-controls="panel-order" tabindex="-1" data-tip="طلّع ونزّل وخبّي الأقسام">الترتيب</button>
+          </div>
+
+          <!-- القطع -->
+          <section class="tab-panel" id="panel-blocks" role="tabpanel" aria-labelledby="tab-blocks">
+            <div class="shot-card">
+              <strong>عندك موقع؟</strong>
+              <span>بدل ما تبني من الأول: صوّر موقعك، حط الصورة، وعدّل عليها دغري.</span>
+              <button type="button" class="tool-btn is-primary" data-shot>حط صورة موقعك</button>
+              <small>أو الصقها (Ctrl+V)، أو اسحبها عالصفحة.</small>
+            </div>
+            <p class="hint">كل قطعة إلها كذا شكل. اكبس على وحدة لتنزل بالصفحة، وبالصفحة اكبس على أي كلام لتغيّرو.</p>
+            <div id="tiles"></div>
+          </section>
+
+          <!-- القسم المختار -->
+          <section class="tab-panel" id="panel-section" role="tabpanel" aria-labelledby="tab-section" hidden>
+            <div id="section-ctl"></div>
+          </section>
+
+          <!-- الشكل -->
+          <section class="tab-panel" id="panel-style" role="tabpanel" aria-labelledby="tab-style" hidden>
+            <div class="ctl-group">
+              <h3>ألوان جاهزة</h3>
+              <div class="palettes" id="palettes"></div>
+            </div>
+
+            <div class="ctl-group">
+              <h3>ألوانك</h3>
+              <label class="color-row">الخلفية <input type="color" data-key="bg" /></label>
+              <label class="color-row">اللون الأساسي <input type="color" data-key="brand" /></label>
+              <label class="color-row">الزر <input type="color" data-key="btn" /></label>
+              <label class="color-row">الكتابة <input type="color" data-key="ink" /></label>
+              <label class="color-row">البطاقات <input type="color" data-key="surface" /></label>
+            </div>
+
+            <div class="ctl-group">
+              <h3>الخط والأحجام</h3>
+              <label class="field" data-tip="خط كل الكلام بالصفحة">الخط <select class="select" data-key="font" id="font-select"></select></label>
+              <label class="field adv" data-tip="خط مختلف للعناوين بس (متل المواقع الاحترافية)">خط العناوين <select class="select" data-key="headFont" id="head-font-select"></select></label>
+              <label class="field adv">سماكة العناوين
+                <select class="select" data-key="headWeight" data-num>
+                  <option value="500">وسط</option>
+                  <option value="600">نص عريض</option>
+                  <option value="700">عريض</option>
+                  <option value="800">عريض كتير</option>
+                </select>
+              </label>
+              <label class="range-row adv">
+                <span class="range-top">حجم العنوان <output data-out="h1"></output></span>
+                <input type="range" data-key="h1" min="28" max="72" step="1" />
+              </label>
+              <label class="range-row adv">
+                <span class="range-top">حجم الكلام <output data-out="body"></output></span>
+                <input type="range" data-key="body" min="14" max="22" step="1" />
+              </label>
+              <label class="range-row adv" data-tip="المسافة بين سطور الكلام">
+                <span class="range-top">المسافة بين السطور <output data-out="lh" data-unit=""></output></span>
+                <input type="range" data-key="lh" min="1.2" max="2" step="0.05" />
+              </label>
+            </div>
+
+            <div class="ctl-group">
+              <h3>الأزرار والبطاقات</h3>
+              <span class="sub">شكل الأزرار</span>
+              <div class="chips" role="group" aria-label="شكل الأزرار">
+                <button type="button" class="chip" data-skey="btnShape" data-v="square">مربّعة</button>
+                <button type="button" class="chip" data-skey="btnShape" data-v="round">مدوّرة</button>
+                <button type="button" class="chip" data-skey="btnShape" data-v="pill">كبسولة</button>
+              </div>
+              <span class="sub adv">نوع الأزرار</span>
+              <div class="chips adv" role="group" aria-label="نوع الأزرار">
+                <button type="button" class="chip" data-skey="btnKind" data-v="solid" data-tip="الزر معبّى بلونو">معبّاية</button>
+                <button type="button" class="chip" data-skey="btnKind" data-v="outline" data-tip="حد بس، والنص بلون الزر">بحدود</button>
+                <button type="button" class="chip" data-skey="btnKind" data-v="soft" data-tip="لون الزر خفيف وراه">ناعمة</button>
+              </div>
+              <span class="sub">البطاقات</span>
+              <div class="chips" role="group" aria-label="شكل البطاقات">
+                <button type="button" class="chip" data-skey="card" data-v="border" data-tip="حد رفيع حوالين كل بطاقة">بحد</button>
+                <button type="button" class="chip" data-skey="card" data-v="shadow" data-tip="ظل ناعم تحت كل بطاقة">بظل</button>
+                <button type="button" class="chip" data-skey="card" data-v="flat" data-tip="بلا حد ولا ظل، بس لون خفيف">مسطّحة</button>
+              </div>
+            </div>
+
+            <div class="ctl-group adv">
+              <h3>المسافات والزوايا</h3>
+              <label class="range-row">
+                <span class="range-top">المسافات <output data-out="space"></output></span>
+                <input type="range" data-key="space" min="8" max="28" step="1" />
+              </label>
+              <label class="range-row">
+                <span class="range-top">تدوير الزوايا <output data-out="radius"></output></span>
+                <input type="range" data-key="radius" min="0" max="32" step="1" />
+              </label>
+              <label class="range-row">
+                <span class="range-top">عرض المحتوى <output data-out="width"></output></span>
+                <input type="range" data-key="width" min="640" max="1200" step="20" />
+              </label>
+            </div>
+
+            <button type="button" class="tool-btn" id="btn-reset-style">رجّع الشكل الأصلي</button>
+          </section>
+
+          <!-- الترتيب -->
+          <section class="tab-panel" id="panel-order" role="tabpanel" aria-labelledby="tab-order" hidden>
+            <p class="hint">طلّع ونزّل الأقسام، أو خبّيها بدون ما تنحذف.</p>
+            <ol class="order-list" id="order-list"></ol>
+          </section>
+        </div>
+
+        <!-- ========== لوحة «يدوي» ========== -->
+        <div class="mode-panel" id="manual-panel" data-for="manual" hidden>
+          <div class="tabs" role="tablist" aria-label="أقسام اللوحة اليدوية">
+            <button type="button" role="tab" class="tab" id="mtab-items" aria-selected="true" aria-controls="mpanel-items" data-tip="الأدوات، وشكل العنصر اللي اخترتو">العناصر</button>
+            <button type="button" role="tab" class="tab" id="mtab-layers" aria-selected="false" aria-controls="mpanel-layers" tabindex="-1" data-tip="كل العناصر بالترتيب: مين فوق مين">الطبقات</button>
+            <button type="button" role="tab" class="tab" id="mtab-page" aria-selected="false" aria-controls="mpanel-page" tabindex="-1" data-tip="مقاس الصفحة ولون خلفيتها">الصفحة</button>
+          </div>
+
+          <!-- الأدوات والعنصر المختار -->
+          <section class="tab-panel" id="mpanel-items" role="tabpanel" aria-labelledby="mtab-items">
+            <div class="shot-card">
+              <strong>صورة موقعك</strong>
+              <span>حط صورة، وبعدين «غطّي» لتشيل شي، «قص» لتحرّك قطعة، والقطّارة لتاخد ألوانو.</span>
+              <button type="button" class="tool-btn is-primary" data-shot>حط صورة موقعك</button>
+              <small>أو الصقها (Ctrl+V)، أو اسحبها عالصفحة. كذا صورة بيتركّبو تحت بعض.</small>
+            </div>
+            <div class="m-tools" id="m-tools" role="toolbar" aria-label="الأدوات"></div>
+            <p class="hint" id="m-hint">اختار أداة، وبعدين اسحب عالصفحة لترسم.</p>
+            <div id="m-inspector"></div>
+          </section>
+
+          <!-- الطبقات -->
+          <section class="tab-panel" id="mpanel-layers" role="tabpanel" aria-labelledby="mtab-layers" hidden>
+            <p class="hint">اللي فوق بالقائمة بيطلع فوق الكل بالصفحة.</p>
+            <ol class="order-list" id="m-layers"></ol>
+          </section>
+
+          <!-- الصفحة -->
+          <section class="tab-panel" id="mpanel-page" role="tabpanel" aria-labelledby="mtab-page" hidden>
+            <div id="m-page-ctl"></div>
+          </section>
+        </div>
+      </aside>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- أداة الصورة (بتحوّل الصفحة لصورة PNG) -->
+    <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+    <script src="assets/js/blocks.js"></script>
+    <script src="assets/js/assets.js"></script>
+    <script src="assets/js/projects.js"></script>
+    <script src="assets/js/ui.js"></script>
+    <script src="assets/js/manual.js"></script>
+    <script src="assets/js/analyze.js"></script>
+    <script src="assets/js/work.js"></script>
+    <script src="assets/js/main.js"></script>
+  </body>
+</html>

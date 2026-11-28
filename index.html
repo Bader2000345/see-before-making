@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="شوف موقعك أو تطبيقك قبل ما تبنيه: جرّب التصميم والتنسيق والترتيب والألوان بمكان واحد." />
+    <meta name="theme-color" content="#F7F6FC" />
+    <title>see before making</title>
+    <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400..700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <!-- إذا اخترت الوضع الغامق بمساحة العمل، الرئيسية كمان بتصير غامقة -->
+    <script>
+      try { var t = localStorage.getItem('sbm.theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="navbar" aria-label="القائمة الرئيسية">
+        <a href="index.html" class="brand" aria-current="page">
+          <img src="assets/img/logo.svg" alt="" width="28" height="28" />
+          <span lang="en" dir="ltr">see before making</span>
+        </a>
+        <a href="work.html" class="nav-link">مساحة العمل</a>
+      </nav>
+    </header>
+
+    <main id="home">
+      <section class="hero">
+        <div class="hero-card">
+          <h1 class="hero-title">شوف قبل ما تسوّي</h1>
+          <p class="hero-text">شوف موقعك أو تطبيقك قبل ما تصمّمو</p>
+          <a href="work.html" class="primary-button">
+            ابدأ
+            <span aria-hidden="true">←</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="features" aria-label="شو فيك تعمل">
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+          </span>
+          <h2>التصميم</h2>
+          <p>جرّب شكل الصفحة قبل ما تكتب كود</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7" /><line x1="9" y1="20" x2="15" y2="20" /><line x1="12" y1="4" x2="12" y2="20" /></svg>
+          </span>
+          <h2>التنسيق</h2>
+          <p>الخطوط والأحجام والمسافات</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1" /><rect x="14" y="3" width="7" height="5" rx="1" /><rect x="14" y="12" width="7" height="9" rx="1" /><rect x="3" y="16" width="7" height="5" rx="1" /></svg>
+          </span>
+          <h2>الترتيب</h2>
+          <p>حرّك الأقسام لحتى تركب بمطرحها</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z" /></svg>
+          </span>
+          <h2>الألوان</h2>
+          <p>جرّب كذا لون وشوفو عالصفحة فورًا</p>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p><span lang="en" dir="ltr">see before making © 2026</span></p>
+    </footer>
+
+    <script src="assets/js/main.js"></script>
+  </body>
+</html>

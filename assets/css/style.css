@@ -1,0 +1,312 @@
+/* ========== الألوان والقياسات (غيّر من هون وبيتغيّر كل الموقع) ========== */
+:root {
+  --bg: #f7f6fc;          /* خلفية الصفحة */
+  --surface: #ffffff;     /* البطاقات البيضا */
+  --brand: #a19ce4;       /* البنفسجي تبعك: بطاقة الرئيسية */
+  --brand-soft: #eceafb;  /* بنفسجي فاتح: خلفية الأيقونات والكبس */
+  --ink: #1c1938;         /* الكتابة والزر */
+  --ink-hover: #2e2a5c;   /* الزر وقت تمرّق الماوس، والكتابة عالبنفسجي */
+  --muted: #5d5a78;       /* الكتابة الخفيفة */
+  --border: #e4e2f3;      /* الخطوط الرفيعة */
+  --on-ink: #ffffff;      /* الكتابة على شي لونو --ink (الأزرار الغامقة) */
+  --canvas: #eeedf7;      /* خلفية مساحة العمل ورا الصفحة */
+  --canvas-dot: rgba(28, 25, 56, 0.14);
+  --tile-edge: #cfcbe9;   /* سماكة القطع الـ 3D */
+
+  --radius: 16px;
+  --radius-sm: 12px;
+  --page-width: 1080px;   /* أعرض شي بيوصلو الموقع */
+  --content-width: 760px; /* عرض البطاقة والأقسام */
+  --gutter: 16px;         /* الهامش من طرف الشاشة */
+
+  --font: "Readex Pro", "Segoe UI", Tahoma, sans-serif;
+}
+
+/* ========== الوضع الغامق ==========
+   مرتين: مرة إذا الجهاز غامق (وإنت ما اخترت فاتح)، ومرة إذا اخترت غامق بالزر */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14131c;
+    --surface: #1d1c29;
+    --brand-soft: #2a2842;
+    --ink: #ecebf8;
+    --ink-hover: #d3d1ee;
+    --muted: #a6a3c2;
+    --border: #322f4a;
+    --on-ink: #14131c;
+    --canvas: #0e0d15;
+    --canvas-dot: rgba(255, 255, 255, 0.07);
+    --tile-edge: #3a3758;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #14131c;
+  --surface: #1d1c29;
+  --brand-soft: #2a2842;
+  --ink: #ecebf8;
+  --ink-hover: #d3d1ee;
+  --muted: #a6a3c2;
+  --border: #322f4a;
+  --on-ink: #14131c;
+  --canvas: #0e0d15;
+  --canvas-dot: rgba(255, 255, 255, 0.07);
+  --tile-edge: #3a3758;
+  color-scheme: dark;
+}
+
+/* ========== الأساس ========== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box; /* البادينغ بيصير من جوّا العرض، فما بيطلع شي برّا الشاشة */
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+
+main {
+  flex: 1; /* بيدفش الفوتر لتحت الشاشة */
+}
+
+h1,
+h2,
+p {
+  margin: 0; /* المسافات بتجي من gap، مو من المارجن الافتراضي */
+}
+
+img,
+svg {
+  display: block;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ========== الشريط فوق ========== */
+.site-header {
+  border-bottom: 1px solid var(--border);
+}
+
+.navbar {
+  max-width: var(--page-width);
+  min-height: 64px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+.nav-link {
+  min-height: 44px;
+  padding: 10px 14px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 10px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+.nav-link:hover {
+  background-color: var(--brand-soft);
+}
+
+/* ========== بطاقة الرئيسية ========== */
+.hero {
+  padding: 32px var(--gutter) 24px;
+}
+
+.hero-card {
+  max-width: var(--content-width);
+  min-height: 360px;
+  margin-inline: auto;
+  padding: clamp(40px, 8vw, 72px) clamp(20px, 5vw, 48px);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+  border-radius: var(--radius);
+  background-color: var(--brand);
+  color: #1c1938; /* البطاقة بنفسجية دايمًا، فالكتابة كحلية دايمًا (حتى بالغامق) */
+}
+
+.hero-title {
+  font-size: clamp(32px, 6vw, 56px);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.hero-text {
+  max-width: 520px;
+  font-size: clamp(17px, 2.2vw, 21px);
+  color: #2e2a5c;
+  text-wrap: balance;
+}
+
+/* ========== الزر ========== */
+.primary-button {
+  margin-top: 12px;
+  min-height: 48px;
+  padding: 12px 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--radius-sm);
+  background-color: #1c1938;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.primary-button:hover {
+  background-color: #2e2a5c;
+}
+
+.primary-button:active {
+  transform: scale(0.97);
+}
+
+/* ========== شو فيك تعمل (4 بطاقات) ========== */
+.features {
+  max-width: var(--content-width);
+  margin-inline: auto;
+  padding: 0 var(--gutter) 48px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.feature {
+  padding: 20px 16px;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+}
+
+.feature-icon {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background-color: var(--brand-soft);
+}
+
+.feature-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.feature h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.feature p {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* ========== الفوتر ========== */
+.site-footer {
+  padding: 20px var(--gutter);
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ========== صفحة مساحة العمل (work.html) ========== */
+.work-header {
+  min-height: 64px;
+  padding: 8px var(--gutter);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.work-header h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.back-link {
+  min-height: 44px;
+  padding: 10px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 10px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+.back-link:hover {
+  background-color: var(--brand-soft);
+}
+
+/* باقي تنسيق مساحة العمل بـ work.css */
+
+/* ========== الكمبيوتر ========== */
+@media (min-width: 768px) {
+  :root {
+    --gutter: 24px;
+  }
+
+  .hero-card {
+    min-height: min(480px, 62vh);
+  }
+}
+
+/* اللي مسكّر الحركة بجهازو ما منحرّكلو شي */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

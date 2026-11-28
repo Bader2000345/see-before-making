@@ -1,0 +1,1161 @@
+/* ========== الصفحة اللي عم تبنيها (تنسيق القطع الجاهزة) ==========
+   كل الألوان والقياسات جاية من متغيرات --p-* (p = page).
+   work.js بيحطها على .workspace، والقطع بتورثها.
+   --p-bg0 و --p-ink0 ... (بصفر) = الألوان الأصلية. منحتاجها لما قسم يقلب ألوانو (خلفية القسم).
+   الجوال والكمبيوتر هون بـ @container مو @media:
+   لأنو الصفحة جوّا مساحة العمل، فبيهمّنا عرض الصفحة نفسها مو عرض الشاشة. */
+
+/* الألوان المشتقة بتنحسب من جديد بكل قسم، حتى لو القسم غيّر ألوانو */
+.pv,
+.pv .blk {
+  --p-muted: color-mix(in srgb, var(--p-ink) 70%, var(--p-bg));
+  --p-line: color-mix(in srgb, var(--p-ink) 12%, var(--p-bg));
+}
+
+.pv {
+  --p-pad: calc(var(--p-space) * 2.5);
+  background-color: var(--p-bg);
+  color: var(--p-ink);
+  font-family: var(--p-font);
+  font-size: var(--p-body);
+  line-height: 1.6;
+}
+
+.pv h1,
+.pv h2,
+.pv h3,
+.pv p,
+.pv ul,
+.pv figure,
+.pv blockquote {
+  margin: 0;
+}
+
+.pv ul {
+  padding: 0;
+  list-style: none;
+}
+
+.pv svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ========== تحكّم القسم (من تبويب «القسم») ========== */
+.pv .blk {
+  background-color: var(--p-bg);
+  color: var(--p-ink);
+}
+
+/* الخلفية: فاتحة = لون البطاقات، والبطاقات جوّاتو بلون الصفحة */
+.blk[data-bg="surface"] {
+  --p-bg: var(--p-surface0);
+  --p-surface: var(--p-bg0);
+}
+
+/* ملوّنة = اللون الأساسي، والكتابة اللي بتنقرا عليه */
+.blk[data-bg="brand"] {
+  --p-bg: var(--p-brand0);
+  --p-ink: var(--p-brand-ink);
+  --p-surface: color-mix(in srgb, var(--p-brand0) 82%, var(--p-brand-ink));
+  --p-brand: var(--p-surface);
+}
+
+/* عكسية = لون الكتابة صار خلفية، ولون الخلفية صار كتابة */
+.blk[data-bg="ink"] {
+  --p-bg: var(--p-ink0);
+  --p-ink: var(--p-bg0);
+  --p-surface: color-mix(in srgb, var(--p-ink0) 88%, var(--p-bg0));
+  --p-btn: var(--p-brand0);
+  --p-btn-ink: var(--p-brand-ink);
+}
+
+/* المسافة فوق وتحت */
+.blk[data-pad="s"] {
+  --p-pad: calc(var(--p-space) * 1.25);
+}
+
+.blk[data-pad="l"] {
+  --p-pad: calc(var(--p-space) * 4.5);
+}
+
+/* المحاذاة */
+.blk[data-align="center"] :is(.b-head, .b-hero-plain, .b-split-text, .b-stack-text, .b-contact-info, .b-faq2-head) {
+  justify-items: center;
+  text-align: center;
+}
+
+.blk[data-align="start"] :is(.b-head, .b-hero-card, .b-hero-plain, .b-stack-text, .b-cta-center, .b-news) {
+  justify-items: start;
+  text-align: start;
+}
+
+.blk[data-align] .b-actions {
+  justify-content: inherit;
+}
+
+.blk[data-align="center"] .b-actions {
+  justify-content: center;
+}
+
+.blk[data-align="start"] .b-actions {
+  justify-content: flex-start;
+}
+
+.blk[data-align] .b-head .b-lead {
+  margin-inline: 0;
+}
+
+/* عدد الأعمدة */
+.blk[data-cols] .b-grid {
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+}
+
+/* اقلب: الصورة للجهة التانية */
+.blk[data-flip] .b-split,
+.b-split.is-rev {
+  direction: ltr;
+}
+
+.blk[data-flip] .b-split.is-rev {
+  direction: rtl;
+}
+
+.b-split > *,
+.blk[data-flip] .b-split > * {
+  direction: rtl;
+}
+
+/* ========== المشترك ========== */
+.b-wrap {
+  max-width: var(--p-width);
+  margin-inline: auto;
+  padding-inline: calc(var(--p-space) * 1.5);
+}
+
+.b-sec {
+  padding-block: var(--p-pad);
+}
+
+.b-head {
+  margin-bottom: calc(var(--p-space) * 2);
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--p-space) * 0.5);
+  text-align: center;
+}
+
+.b-title {
+  font-size: min(calc(var(--p-h1) * 0.62), 8cqi);
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.b-title-sm {
+  font-size: min(calc(var(--p-h1) * 0.48), 6cqi);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.b-lead {
+  max-width: 56ch;
+  color: var(--p-muted);
+}
+
+.b-head .b-lead {
+  margin-inline: auto;
+}
+
+.b-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--p-space);
+}
+
+.b-btn {
+  min-height: 44px;
+  padding: 10px 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--p-radius) * 0.75);
+  background-color: var(--p-btn);
+  color: var(--p-btn-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.b-btn-ghost {
+  background-color: transparent;
+  color: inherit;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.b-btn-sm {
+  min-height: 36px;
+  padding: 6px 16px;
+  font-size: 0.9em;
+}
+
+.b-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.b-actions {
+  margin-top: calc(var(--p-space) * 0.5);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.b-actions-start {
+  justify-content: flex-start;
+}
+
+.b-eyebrow {
+  justify-self: start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--p-brand) 50%, var(--p-bg));
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.b-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+
+.b-logo-mark {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: calc(var(--p-radius) * 0.5);
+  background-color: var(--p-brand);
+}
+
+.b-push {
+  margin-inline-start: auto;
+}
+
+/* صورة وهمية: لون متدرّج وأيقونة */
+.b-media {
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  border-radius: var(--p-radius);
+  background: linear-gradient(135deg, var(--p-brand), color-mix(in srgb, var(--p-brand) 40%, var(--p-bg)));
+  color: var(--p-brand-ink);
+}
+
+.b-media svg {
+  width: 48px;
+  height: 48px;
+  stroke-width: 1.5;
+  opacity: 0.6;
+}
+
+.b-media-tall {
+  aspect-ratio: 4 / 5;
+}
+
+.b-media-wide {
+  aspect-ratio: 21 / 9;
+}
+
+/* ========== شريط فوق ========== */
+.b-nav {
+  border-bottom: 1px solid var(--p-line);
+}
+
+.b-nav-in {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--p-space) * 1.5);
+}
+
+.b-links {
+  margin-inline-start: auto;
+  display: flex;
+  gap: calc(var(--p-space) * 1.25);
+  color: var(--p-muted);
+}
+
+.b-nav-center .b-wrap {
+  padding-block: 14px;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.b-links-center {
+  margin: 0;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* ========== الواجهة ========== */
+.b-hero {
+  padding-block: calc(var(--p-pad) * 0.6) var(--p-pad);
+}
+
+.b-hero-card {
+  min-height: 360px;
+  padding: calc(var(--p-space) * 3) calc(var(--p-space) * 1.5);
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--p-space);
+  text-align: center;
+  border-radius: var(--p-radius);
+  background-color: var(--p-brand);
+  color: var(--p-brand-ink);
+}
+
+.b-hero h1 {
+  font-size: min(var(--p-h1), 11cqi);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.b-hero-card p,
+.b-hero-bleed p {
+  max-width: 40ch;
+  font-size: 1.12em;
+  opacity: 0.85;
+  text-wrap: balance;
+}
+
+.b-hero .b-split h1 {
+  font-size: min(var(--p-h1), 6.5cqi);
+}
+
+.b-hero-text {
+  gap: var(--p-space);
+}
+
+.b-hero-plain {
+  display: grid;
+  justify-items: center;
+  gap: var(--p-space);
+  text-align: center;
+}
+
+/* بخلفية: شريط غامق بعرض الصفحة وضو من اللون الأساسي */
+.b-hero-bleed {
+  padding-block: calc(var(--p-pad) * 2);
+  background:
+    radial-gradient(circle at 80% 15%, color-mix(in srgb, var(--p-brand0) 65%, transparent), transparent 55%),
+    linear-gradient(160deg, var(--p-ink0), color-mix(in srgb, var(--p-ink0) 72%, var(--p-brand0)));
+  color: var(--p-bg0);
+}
+
+.b-hero-bleed .b-btn {
+  background-color: var(--p-brand0);
+  color: var(--p-brand-ink);
+}
+
+.b-hero-bleed .b-btn-ghost {
+  background-color: transparent;
+  color: inherit;
+}
+
+/* بسيطة: كلام كبير من أول السطر بلا بطاقة */
+.b-hero-min {
+  padding-block: calc(var(--p-pad) * 1.2);
+  justify-items: start;
+  text-align: start;
+}
+
+.b-hero-min h1 {
+  max-width: 16ch;
+  font-size: min(calc(var(--p-h1) * 1.25), 12cqi);
+}
+
+.b-hero-min .b-lead {
+  font-size: 1.12em;
+}
+
+/* ========== شعارات ========== */
+.b-logos-t {
+  margin-bottom: calc(var(--p-space) * 1.25);
+  text-align: center;
+  color: var(--p-muted);
+}
+
+.b-logo-row {
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+}
+
+.b-logo-ph {
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--p-radius) * 0.5);
+  background-color: color-mix(in srgb, var(--p-ink) 6%, var(--p-bg));
+  color: var(--p-muted);
+  font-weight: 700;
+}
+
+/* ========== المميزات ========== */
+.b-card {
+  padding: calc(var(--p-space) * 1.5);
+  display: grid;
+  align-content: start;
+  gap: calc(var(--p-space) * 0.5);
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  background-color: var(--p-surface);
+}
+
+.b-icon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--p-radius) * 0.6);
+  background-color: color-mix(in srgb, var(--p-brand) 45%, var(--p-surface));
+}
+
+.b-card h3,
+.b-li h3 {
+  font-size: 1.1em;
+  font-weight: 600;
+}
+
+.b-card p,
+.b-li p {
+  font-size: 0.95em;
+  color: var(--p-muted);
+}
+
+.b-list {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  column-gap: calc(var(--p-space) * 2);
+  row-gap: 0;
+}
+
+.b-li {
+  padding-block: var(--p-space);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--p-space);
+  border-top: 1px solid var(--p-line);
+}
+
+.b-li .b-icon {
+  margin: 0;
+}
+
+.b-alt {
+  display: grid;
+  gap: calc(var(--p-space) * 3);
+}
+
+.b-alt .b-head {
+  margin: 0;
+}
+
+.b-alt .b-media {
+  aspect-ratio: 16 / 10;
+}
+
+/* ========== خطوات ========== */
+.b-step {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 6px;
+}
+
+.b-step h3 {
+  font-size: 1.1em;
+  font-weight: 600;
+}
+
+.b-step p {
+  color: var(--p-muted);
+}
+
+.b-step-n {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background-color: var(--p-btn);
+  color: var(--p-btn-ink);
+  font-weight: 700;
+}
+
+.b-timeline {
+  position: relative;
+  max-width: 640px;
+  margin-inline: auto;
+  display: grid;
+  gap: calc(var(--p-space) * 1.5);
+}
+
+/* الخط اللي بيوصل الأرقام */
+.b-timeline::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 21px;
+  top: 22px;
+  bottom: 22px;
+  width: 2px;
+  background-color: var(--p-line);
+}
+
+.b-timeline .b-step {
+  grid-template-columns: 44px 1fr;
+  column-gap: var(--p-space);
+  row-gap: 2px;
+}
+
+.b-timeline .b-step-n {
+  grid-row: span 2;
+  margin: 0;
+}
+
+/* ========== صورة وكلام ========== */
+.b-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: calc(var(--p-space) * 2.5);
+}
+
+.b-split-text {
+  display: grid;
+  justify-items: start;
+  gap: var(--p-space);
+}
+
+.b-stack {
+  display: grid;
+  gap: calc(var(--p-space) * 1.5);
+}
+
+.b-stack-text {
+  display: grid;
+  justify-items: center;
+  gap: var(--p-space);
+  text-align: center;
+}
+
+/* ========== أرقام ========== */
+.b-stats {
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+}
+
+.b-stat {
+  padding: calc(var(--p-space) * 1.5) var(--p-space);
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  background-color: var(--p-surface);
+}
+
+.b-stat strong {
+  display: block;
+  font-size: min(calc(var(--p-h1) * 0.8), 9cqi);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.b-stat span {
+  color: var(--p-muted);
+}
+
+.b-stats-band {
+  background-color: var(--p-brand);
+  color: var(--p-brand-ink);
+}
+
+.b-stats-row .b-stat {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.b-stats-row .b-stat + .b-stat {
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+
+.b-stats-row .b-stat span {
+  color: inherit;
+  opacity: 0.8;
+}
+
+/* ========== معرض صور ========== */
+.b-gallery .b-media {
+  aspect-ratio: 1;
+}
+
+.b-bento {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 150px;
+  gap: var(--p-space);
+}
+
+.b-bento .b-media {
+  aspect-ratio: auto;
+}
+
+.b-bento .b-big {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+/* ========== آراء ========== */
+.b-quote {
+  max-width: 680px;
+  margin-inline: auto;
+  padding: calc(var(--p-space) * 2);
+  display: grid;
+  gap: calc(var(--p-space) * 1.25);
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  background-color: var(--p-surface);
+}
+
+.b-quote blockquote {
+  font-size: 1.2em;
+  line-height: 1.7;
+}
+
+.b-tcard {
+  align-content: space-between;
+  gap: var(--p-space);
+}
+
+.b-tcard blockquote {
+  line-height: 1.7;
+}
+
+.b-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.b-person small {
+  display: block;
+  color: var(--p-muted);
+}
+
+.b-avatar {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background-color: var(--p-brand);
+  color: var(--p-brand-ink);
+  font-weight: 700;
+}
+
+/* ========== فريق ========== */
+.b-member {
+  padding: calc(var(--p-space) * 1.25);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  background-color: var(--p-surface);
+}
+
+.b-photo {
+  width: 88px;
+  height: 88px;
+  margin-bottom: 8px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--p-brand), color-mix(in srgb, var(--p-brand) 40%, var(--p-bg)));
+  color: var(--p-brand-ink);
+}
+
+.b-photo svg {
+  width: 36px;
+  height: 36px;
+  opacity: 0.6;
+}
+
+.b-member small {
+  color: var(--p-muted);
+}
+
+/* ========== أسعار ========== */
+.b-plans {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.b-plans-2 {
+  max-width: 760px;
+  margin-inline: auto;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.b-plan {
+  padding: calc(var(--p-space) * 1.75) calc(var(--p-space) * 1.5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space);
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  background-color: var(--p-surface);
+}
+
+.b-plan.is-main {
+  border: 2px solid var(--p-btn);
+}
+
+.b-plan h3 {
+  font-size: 1.1em;
+  font-weight: 600;
+}
+
+.b-price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.b-price span {
+  font-size: min(calc(var(--p-h1) * 0.75), 10cqi);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.b-price small {
+  color: var(--p-muted);
+}
+
+.b-plan ul {
+  display: grid;
+  gap: 8px;
+}
+
+.b-plan li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--p-muted);
+}
+
+.b-plan li svg {
+  width: 18px;
+  height: 18px;
+  color: var(--p-btn);
+}
+
+.b-plan .b-btn {
+  margin-top: auto;
+}
+
+.b-badge {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: var(--p-btn);
+  color: var(--p-btn-ink);
+  font-size: 0.8em;
+  font-weight: 600;
+}
+
+/* ========== أسئلة ========== */
+.b-faq {
+  max-width: 720px;
+  margin-inline: auto;
+  display: grid;
+  gap: calc(var(--p-space) * 0.75);
+}
+
+.b-q {
+  padding: var(--p-space) calc(var(--p-space) * 1.25);
+  display: grid;
+  gap: 6px;
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  background-color: var(--p-surface);
+}
+
+.b-q h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 1.05em;
+  font-weight: 600;
+}
+
+.b-q p,
+.b-qa p {
+  color: var(--p-muted);
+}
+
+.b-faq2 {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: calc(var(--p-space) * 2.5);
+}
+
+.b-faq2-head {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.b-faq2-list {
+  display: grid;
+  gap: calc(var(--p-space) * 1.25);
+}
+
+.b-qa {
+  padding-bottom: var(--p-space);
+  display: grid;
+  gap: 6px;
+  border-bottom: 1px solid var(--p-line);
+}
+
+.b-qa h3 {
+  font-size: 1.05em;
+  font-weight: 600;
+}
+
+/* ========== دعوة للبدء ========== */
+.b-cta-box {
+  padding: calc(var(--p-space) * 2.5) calc(var(--p-space) * 2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space);
+  border-radius: var(--p-radius);
+  background-color: var(--p-btn);
+  color: var(--p-btn-ink);
+}
+
+.b-cta-text {
+  display: grid;
+  gap: 4px;
+}
+
+.b-cta-box h2 {
+  font-size: min(calc(var(--p-h1) * 0.55), 7cqi);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.b-cta-box p {
+  opacity: 0.8;
+}
+
+/* الزر بالمقلوب: لون الكتابة صار خلفية */
+.b-cta-box .b-btn {
+  background-color: var(--p-btn-ink);
+  color: var(--p-btn);
+}
+
+.b-cta-center {
+  padding: calc(var(--p-space) * 3) calc(var(--p-space) * 1.5);
+  display: grid;
+  justify-items: center;
+  gap: var(--p-space);
+  text-align: center;
+  border-radius: var(--p-radius);
+  background-color: var(--p-brand);
+  color: var(--p-brand-ink);
+}
+
+.b-cta-center .b-lead {
+  color: inherit;
+  opacity: 0.85;
+}
+
+/* ========== تواصل ========== */
+.b-contact {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  align-items: start;
+  gap: calc(var(--p-space) * 2.5);
+}
+
+.b-contact-info {
+  display: grid;
+  justify-items: start;
+  gap: var(--p-space);
+}
+
+.b-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--p-muted);
+}
+
+.b-form {
+  padding: calc(var(--p-space) * 1.5);
+  display: grid;
+  gap: var(--p-space);
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  background-color: var(--p-surface);
+}
+
+.b-field {
+  display: grid;
+  gap: 6px;
+}
+
+.b-field small {
+  font-weight: 500;
+}
+
+/* الخانة الوهمية */
+.b-field i {
+  height: 44px;
+  display: block;
+  border: 1px solid var(--p-line);
+  border-radius: calc(var(--p-radius) * 0.5);
+  background-color: var(--p-bg);
+}
+
+.b-field-tall i {
+  height: 110px;
+}
+
+.b-news {
+  max-width: 640px;
+  margin-inline: auto;
+  padding: calc(var(--p-space) * 2.5) calc(var(--p-space) * 1.5);
+  display: grid;
+  justify-items: center;
+  gap: var(--p-space);
+  text-align: center;
+  border: 1px solid var(--p-line);
+  border-radius: var(--p-radius);
+  background-color: var(--p-surface);
+}
+
+.b-news-row {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.b-field-inline {
+  flex: 1 1 200px;
+  min-height: 44px;
+  padding-inline: 14px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--p-line);
+  border-radius: calc(var(--p-radius) * 0.6);
+  background-color: var(--p-bg);
+  color: var(--p-muted);
+}
+
+/* ========== فوتر ========== */
+.b-foot {
+  padding-block: calc(var(--p-space) * 2);
+  border-top: 1px solid var(--p-line);
+  color: var(--p-muted);
+  font-size: 0.9em;
+}
+
+.b-foot-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space);
+}
+
+.b-foot .b-logo,
+.b-foot-col h3 {
+  color: var(--p-ink);
+}
+
+.b-foot-links {
+  display: flex;
+  gap: var(--p-space);
+}
+
+.b-foot-grid {
+  display: grid;
+  grid-template-columns: 2fr repeat(3, 1fr);
+  gap: calc(var(--p-space) * 2);
+}
+
+.b-foot-about,
+.b-foot-col {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+.b-foot-col h3 {
+  font-size: 1em;
+  font-weight: 600;
+}
+
+.b-foot-bottom {
+  margin-top: calc(var(--p-space) * 2);
+  padding-top: var(--p-space);
+  border-top: 1px solid var(--p-line);
+}
+
+/* ========== خيارات التصميم (من تبويب «الشكل» و«القسم») ==========
+   آخر الملف حتى تغلب القواعد اللي قبلها */
+
+/* الخطوط: خط للعناوين لحالو، وسماكتها، والمسافة بين السطور */
+.pv {
+  line-height: var(--p-lh, 1.6);
+}
+
+.pv :is(h1, h2, h3, .b-title, .b-title-sm, .b-logo, .b-price span, .b-stat strong, .b-step-n) {
+  font-family: var(--p-font-h, var(--p-font));
+}
+
+.pv :is(h1, h2, .b-title, .b-title-sm) {
+  font-weight: var(--p-h-weight, 700);
+}
+
+/* شكل الأزرار */
+[data-btn-shape="square"] .pv .b-btn {
+  border-radius: 4px;
+}
+
+[data-btn-shape="pill"] .pv .b-btn {
+  border-radius: 999px;
+}
+
+/* نوع الأزرار. الشريط الملوّن والواجهة الغامقة إلهن أزرارهن (مقلوبة)، فما منلمسهن */
+[data-btn-kind="outline"] .pv .b-btn:not(.b-btn-ghost):not(.b-cta-box *):not(.b-hero-bleed *) {
+  background-color: transparent;
+  color: var(--p-btn);
+  box-shadow: inset 0 0 0 2px var(--p-btn);
+}
+
+[data-btn-kind="soft"] .pv .b-btn:not(.b-btn-ghost):not(.b-cta-box *):not(.b-hero-bleed *) {
+  background-color: color-mix(in srgb, var(--p-btn) 16%, var(--p-bg));
+  color: var(--p-btn);
+}
+
+/* شكل البطاقات */
+[data-card="shadow"] .pv :is(.b-card, .b-plan, .b-stat, .b-member, .b-q, .b-quote, .b-form, .b-news):not(.is-main):not(.b-stats-row *) {
+  border-color: transparent;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 14px 34px -16px rgba(0, 0, 0, 0.3);
+}
+
+[data-card="flat"] .pv :is(.b-card, .b-plan, .b-stat, .b-member, .b-q, .b-quote, .b-form, .b-news):not(.is-main):not(.b-stats-row *) {
+  border-color: transparent;
+  background-color: color-mix(in srgb, var(--p-ink) 5%, var(--p-bg));
+}
+
+/* خلفية القسم «متدرّجة» */
+.blk[data-bg="grad"] {
+  --p-bg: var(--p-brand0);
+  --p-ink: var(--p-brand-ink);
+  --p-surface: color-mix(in srgb, var(--p-brand0) 82%, var(--p-brand-ink));
+  --p-brand: var(--p-surface);
+  background-image: linear-gradient(160deg, var(--p-brand0), color-mix(in srgb, var(--p-brand0) 30%, var(--p-bg0)));
+}
+
+/* عرض المحتوى للقسم */
+.blk[data-width="narrow"] {
+  --p-width: 720px;
+}
+
+.blk[data-width="wide"] {
+  --p-width: 1280px;
+}
+
+.blk[data-width="full"] {
+  --p-width: 100%;
+}
+
+/* ========== الجوال (لما الصفحة نفسها تكون ضيّقة) ========== */
+@container (max-width: 640px) {
+  .b-links:not(.b-links-center) {
+    display: none;
+  }
+
+  .b-nav .b-btn {
+    margin-inline-start: auto;
+  }
+
+  .b-split,
+  .b-faq2,
+  .b-contact {
+    grid-template-columns: 1fr;
+  }
+
+  .b-hero .b-split h1 {
+    font-size: min(var(--p-h1), 11cqi);
+  }
+
+  .b-hero-card {
+    min-height: 300px;
+  }
+
+  .b-bento {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .b-foot-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .b-foot-about {
+    grid-column: 1 / -1;
+  }
+
+  .blk[data-cols] .b-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 520px) {
+  .b-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .b-stats-row .b-stat + .b-stat {
+    border-inline-start: 0;
+    border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  }
+
+  .blk[data-cols] .b-grid {
+    grid-template-columns: 1fr;
+  }
+}

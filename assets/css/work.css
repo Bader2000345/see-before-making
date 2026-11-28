@@ -1,0 +1,884 @@
+/* ========== مساحة العمل (work.html) ==========
+   الصفحة مقسومة: المعاينة (canvas) يمين، واللوحة (panel) يسار.
+   كل وحدة بتتمرّر لحالها، والصفحة كلها ما بتتمرّر. */
+
+.work-page {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* أي شي عليه hidden بيختفي، حتى لو إلو display بقاعدة تانية */
+.work-page [hidden] {
+  display: none !important;
+}
+
+/* ========== أزرار الشريط فوق ========== */
+.work-actions {
+  margin-inline-start: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tool-btn {
+  min-height: 40px;
+  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.tool-btn:hover {
+  background-color: var(--brand-soft);
+}
+
+.tool-btn:active {
+  transform: scale(0.97);
+}
+
+.tool-btn[aria-pressed="true"],
+.tool-btn.is-primary {
+  border-color: var(--ink);
+  background-color: var(--ink);
+  color: var(--on-ink);
+}
+
+.tool-btn.is-primary:hover,
+.tool-btn[aria-pressed="true"]:hover {
+  background-color: var(--ink-hover);
+}
+
+.tool-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.tool-btn svg,
+.seg svg,
+.icon-btn svg,
+.blk-tools svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* زرين لاصقين ببعض (كمبيوتر / جوال) */
+.seg {
+  padding: 3px;
+  display: inline-flex;
+  gap: 2px;
+  border-radius: 12px;
+  background-color: var(--brand-soft);
+}
+
+.seg button {
+  min-height: 34px;
+  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 9px;
+  background-color: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.seg button[aria-pressed="true"] {
+  background-color: var(--surface);
+  box-shadow: 0 1px 2px rgba(28, 25, 56, 0.12);
+  font-weight: 600;
+}
+
+/* ========== التقسيمة ========== */
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px; /* بالعربي: الأول يمين، التاني يسار */
+}
+
+/* ========== المعاينة ========== */
+.canvas {
+  overflow: auto;
+  padding: 24px;
+  background-color: var(--canvas);
+  background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* stage = العرض اللي الصفحة بتشوفو (جوال أو كمبيوتر).
+   container-type: inline-size بيخلّي @container بـ blocks.css تقيس عرضو هو */
+.stage {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  container-type: inline-size;
+  perspective: 2400px;
+}
+
+.stage[data-device="mobile"] {
+  max-width: 390px;
+}
+
+.page {
+  min-height: 480px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(28, 25, 56, 0.08), 0 16px 40px -16px rgba(28, 25, 56, 0.3);
+  transform-origin: 50% var(--oy, 0px); /* --oy = النقطة اللي كنت عم تتطلّع عليها (work.js) */
+  transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 300ms ease;
+}
+
+/* إطار الجوال */
+.stage[data-device="mobile"] .page {
+  border-radius: 28px;
+  box-shadow: 0 0 0 8px var(--ink), 0 24px 48px -16px rgba(28, 25, 56, 0.45);
+}
+
+.page-empty {
+  min-height: 480px;
+  padding: 32px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  color: var(--p-muted);
+}
+
+.page-empty strong {
+  color: var(--p-ink);
+  font-size: 1.2em;
+}
+
+/* ========== كل قسم بالصفحة ========== */
+.blk {
+  position: relative;
+  transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 300ms ease;
+}
+
+.blk.is-hidden {
+  display: none;
+}
+
+.blk:hover {
+  outline: 2px dashed color-mix(in srgb, var(--p-btn) 55%, transparent);
+  outline-offset: -2px;
+}
+
+.blk.is-selected {
+  outline: 2px solid var(--p-btn);
+  outline-offset: -2px;
+}
+
+/* القسم الجديد بينزل من فوق كأنو قطعة عم تنحط */
+.blk.is-new {
+  animation: drop-in 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) rotateX(-28deg);
+  }
+}
+
+/* أدوات القسم (بتطلع لما تمرّق الماوس أو تختارو) */
+.blk-tools {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  z-index: 5;
+  padding: 4px;
+  display: none;
+  align-items: center;
+  gap: 2px;
+  border-radius: 10px;
+  background-color: var(--ink);
+  box-shadow: 0 8px 20px -8px rgba(28, 25, 56, 0.5);
+  font-family: var(--font);
+}
+
+.blk:hover > .blk-tools,
+.blk:focus-within > .blk-tools,
+.blk.is-selected > .blk-tools {
+  display: flex;
+}
+
+.blk-name {
+  padding-inline: 8px;
+  color: var(--on-ink);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.blk-tools button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 7px;
+  background-color: transparent;
+  color: var(--on-ink);
+  cursor: pointer;
+}
+
+.blk-tools button:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.blk-tools button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* الكلام اللي بينكتب عليه */
+.page [contenteditable="plaintext-only"],
+.page [contenteditable="true"] {
+  cursor: text;
+}
+
+.page [data-ce]:focus {
+  outline: 2px solid var(--p-btn);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* وقت أخد الصورة: بلا إطارات ولا أدوات ولا حركة (الصورة لازم تكون للصفحة وهي مسطّحة) */
+.page.is-exporting {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.page.is-exporting,
+.page.is-exporting .blk {
+  outline: none;
+  transition: none;
+  animation: none;
+}
+
+/* ========== عرض 3D ==========
+   الصفحة بتميل حوالين النقطة اللي كنت عم تتطلّع عليها،
+   وكل قسم بيطلع لفوق حسب رقمو (--i)، فبتشوف الأقسام طبقات */
+.canvas.is-3d {
+  overflow-x: hidden;
+}
+
+.canvas.is-3d .page {
+  overflow: visible;
+  background-color: transparent;
+  box-shadow: none;
+  transform: rotateX(52deg) rotateZ(-24deg) scale(0.6);
+  transform-style: preserve-3d;
+}
+
+.canvas.is-3d .blk {
+  background-color: var(--p-bg);
+  outline: none;
+  transform: translateZ(calc(var(--i) * 56px));
+  box-shadow: 0 0 0 1px var(--p-line), -14px 18px 30px -10px rgba(28, 25, 56, 0.35);
+}
+
+.canvas.is-3d .blk-tools {
+  display: none;
+}
+
+/* ========== اللوحة ========== */
+.panel {
+  padding: 16px;
+  overflow: auto;
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  border-inline-start: 1px solid var(--border);
+  background-color: var(--surface);
+}
+
+.new-page {
+  width: 100%;
+}
+
+/* جاهز / يدوي */
+.mode-switch {
+  padding: 4px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  border-radius: 14px;
+  background-color: var(--brand-soft);
+}
+
+.mode-switch button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 11px;
+  background-color: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.mode-switch button:hover {
+  color: var(--ink);
+}
+
+.mode-switch button[aria-pressed="true"] {
+  background-color: var(--ink);
+  color: var(--on-ink);
+}
+
+.mode-switch svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mode-panel {
+  display: grid;
+  gap: 16px;
+}
+
+.tabs {
+  padding: 4px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  border-radius: 12px;
+  background-color: var(--brand-soft);
+}
+
+.tab {
+  min-height: 40px;
+  border: 0;
+  border-radius: 9px;
+  background-color: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  background-color: var(--surface);
+  box-shadow: 0 1px 2px rgba(28, 25, 56, 0.12);
+  font-weight: 600;
+}
+
+.tabs-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.tabs-4 .tab {
+  font-size: 14px;
+}
+
+.tab-panel {
+  display: grid;
+  gap: 16px;
+}
+
+.tab-panel[hidden] {
+  display: none;
+}
+
+.hint {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ========== القطع (3D) ========== */
+.tiles {
+  --mini-s: 0.19; /* قديش منصغّر الصفحة جوّا القطعة (work.js بيحسبها) */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 12px;
+}
+
+.tile {
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  perspective: 600px;
+}
+
+.tile-3d {
+  --edge: var(--tile-edge);
+  position: relative;
+  height: 84px;
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--p-bg);
+  transform: rotateX(20deg);
+  transform-origin: 50% 100%;
+  /* الطبقات تحت = سماكة القطعة */
+  box-shadow:
+    0 1px 0 var(--edge),
+    0 2px 0 var(--edge),
+    0 3px 0 var(--edge),
+    0 4px 0 var(--edge),
+    0 5px 0 var(--edge),
+    0 16px 18px -8px rgba(28, 25, 56, 0.35);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+.tile:hover .tile-3d,
+.tile:focus-visible .tile-3d {
+  transform: rotateX(0deg) translateY(-4px);
+  box-shadow:
+    0 1px 0 var(--edge),
+    0 2px 0 var(--edge),
+    0 3px 0 var(--edge),
+    0 4px 0 var(--edge),
+    0 5px 0 var(--edge),
+    0 22px 24px -10px rgba(28, 25, 56, 0.35);
+}
+
+.tile:active .tile-3d {
+  transform: rotateX(0deg) translateY(2px);
+  box-shadow: 0 1px 0 var(--edge), 0 2px 0 var(--edge), 0 6px 10px -6px rgba(28, 25, 56, 0.35);
+}
+
+.tile:focus-visible {
+  outline: none;
+}
+
+.tile:focus-visible .tile-3d {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* القطعة الحقيقية مصغّرة جوّا البطاقة */
+.mini-stage {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 0;
+  width: 760px;
+  container-type: inline-size;
+  transform: scale(var(--mini-s)) translateY(-50%);
+  transform-origin: top right;
+  pointer-events: none;
+}
+
+.tile-name {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* «عندك موقع؟» */
+.shot-card {
+  padding: 14px;
+  display: grid;
+  gap: 8px;
+  border: 1px solid var(--brand);
+  border-radius: 14px;
+  background-color: var(--brand-soft);
+}
+
+.shot-card strong {
+  font-size: 16px;
+}
+
+.shot-card span {
+  font-size: 14px;
+}
+
+.shot-card small {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* الشكل المختار للقسم */
+.tile[aria-pressed="true"] .tile-3d {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.tile[aria-pressed="true"] .tile-name {
+  font-weight: 700;
+}
+
+/* مجموعة أشكال القطعة الوحدة */
+.tile-group {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tile-group + .tile-group {
+  padding-top: 4px;
+}
+
+.tile-group h4 {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tile-group h4 small {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+#tiles {
+  display: grid;
+  gap: 16px;
+}
+
+/* ========== تبويب «القسم» ========== */
+.sec-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sec-title strong {
+  font-size: 17px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background-color: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.chip:hover {
+  border-color: var(--muted);
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--ink);
+  background-color: var(--ink);
+  color: var(--on-ink);
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.check-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ink);
+}
+
+.row-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+/* ========== الشكل ========== */
+.ctl-group {
+  padding-bottom: 16px;
+  display: grid;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ctl-group h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.palettes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.palette {
+  padding: 6px;
+  display: grid;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.palette:hover {
+  border-color: var(--muted);
+}
+
+.palette[aria-pressed="true"] {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.palette-sw {
+  height: 22px;
+  display: flex;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.palette-sw i {
+  flex: 1;
+}
+
+.color-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+}
+
+.color-row input {
+  width: 48px;
+  height: 34px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: var(--surface);
+  cursor: pointer;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+}
+
+.select {
+  min-height: 42px;
+  padding-inline: 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+}
+
+.range-row {
+  display: grid;
+  gap: 4px;
+  font-size: 15px;
+}
+
+.range-top {
+  display: flex;
+  justify-content: space-between;
+}
+
+.range-top output {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.range-row input {
+  width: 100%;
+  accent-color: var(--ink);
+}
+
+/* ========== الترتيب ========== */
+.order-list {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  list-style: none;
+}
+
+.order-item {
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--surface);
+}
+
+.order-item.is-selected {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.order-name {
+  flex: 1;
+  min-height: 36px;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.order-item.is-hidden .order-name {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.icon-btn:hover,
+.order-name:hover {
+  background-color: var(--brand-soft);
+}
+
+.icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+  background-color: transparent;
+}
+
+/* ========== الرسالة الصغيرة تحت ========== */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 50;
+  padding: 8px;
+  padding-inline-start: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 12px;
+  background-color: var(--ink);
+  color: var(--on-ink);
+  font-size: 15px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 16px);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.toast.is-on {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.toast button {
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.16);
+  color: var(--on-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ========== الشاشات الصغيرة: المعاينة فوق واللوحة تحت ========== */
+@media (max-width: 900px) {
+  .work-page {
+    height: auto;
+    overflow: visible;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .canvas {
+    height: 70vh;
+    padding: 12px;
+  }
+
+  .panel {
+    overflow: visible;
+    border-inline-start: 0;
+    border-top: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 600px) {
+  .tool-btn .lbl,
+  .seg .lbl {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blk.is-new {
+    animation: none;
+  }
+}

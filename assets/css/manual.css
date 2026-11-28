@@ -1,0 +1,703 @@
+/* ========== يدوي: لوحة الرسم ==========
+   artboard = الصفحة الفاضية اللي بترسم عليها. كل عنصر عليها (.m-el) إلو مكان بالبكسل (left و top).
+   التكبير والتصغير بـ transform: scale(var(--zoom))، فالعناصر ما بتتغيّر قياساتها الحقيقية. */
+
+.m-wrap {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+}
+
+.m-canvas {
+  min-height: 0;
+  overflow: auto;
+  padding: 32px;
+  background-color: var(--canvas);
+  background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* stage قياسو = الصفحة × التكبير، حتى السكرول يكون مظبوط */
+.m-stage {
+  position: relative;
+  margin-inline: auto;
+  margin-bottom: 72px; /* مكان للأزرار تحت */
+  perspective: 2400px;
+}
+
+.artboard {
+  --zoom: 1;
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  touch-action: none; /* الرسم بالإصبع ما بيعمل سكرول */
+  box-shadow: 0 1px 2px rgba(28, 25, 56, 0.08), 0 16px 40px -16px rgba(28, 25, 56, 0.3);
+  transform: scale(var(--zoom));
+  transform-origin: 0 0;
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ========== العناصر ========== */
+.m-el {
+  position: absolute;
+  line-height: 1.4;
+  user-select: none;
+  cursor: move;
+  transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.m-el.is-hidden {
+  display: none;
+}
+
+.m-text {
+  width: 100%;
+  height: 100%;
+  line-height: inherit; /* من العنصر نفسو (المسافة بين السطور باللوحة) */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+
+.m-button,
+.m-input {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.m-button .m-text,
+.m-input .m-text {
+  height: auto;
+}
+
+/* الخانة: الكلام من أول السطر */
+.m-input {
+  justify-content: flex-start;
+}
+
+/* الخط: خط بنص المربع (المربع أعرض حتى تقدر تكبسو).
+   اسمو m-line-in مش m-line، لأنو العنصر نفسو اسمو m-line وكانت القاعدة تطبّق عليه */
+.m-line-in {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.m-line-in.is-v {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+}
+
+/* الأيقونة بتعبّي مربعها */
+.m-ico {
+  width: 100%;
+  height: 100%;
+  display: block;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.m-el.is-editing {
+  cursor: text;
+}
+
+.m-el.is-editing .m-text {
+  user-select: text;
+  cursor: text;
+}
+
+/* صورة لسا ما اخترتها */
+.m-ph {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: rgba(28, 25, 56, 0.45);
+}
+
+.m-ph svg {
+  width: 40px;
+  height: 40px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* وقت تختار أداة رسم، الماوس بيصير «+» */
+.m-wrap:not([data-tool="select"]) .artboard,
+.m-wrap:not([data-tool="select"]) .m-el,
+.m-wrap.is-picking .artboard,
+.m-wrap.is-picking .m-el {
+  cursor: crosshair;
+}
+
+/* المقفول (متل صورة موقعك): الماوس بيمرق من خلالو، فبترسم وبتغطّي فوقو بلا ما يتحرّك */
+.m-el.is-locked {
+  pointer-events: none;
+}
+
+/* المنطقة وإنت عم تسحب «غطّي» أو «قص» */
+.m-marquee {
+  position: absolute;
+  outline: calc(1.5px / var(--zoom)) dashed #6d5cff;
+  background-color: rgba(109, 92, 255, 0.08);
+}
+
+.m-marquee.is-cut {
+  outline-color: #ff3d7f;
+  background-color: rgba(255, 61, 127, 0.08);
+}
+
+/* لما الصفحة فاضية: «عندك موقع؟» بنص المكان */
+.m-empty {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  z-index: 5;
+  width: min(360px, calc(100% - 32px));
+  padding: 24px;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  border: 2px dashed var(--brand);
+  border-radius: 18px;
+  background-color: color-mix(in srgb, var(--surface) 94%, transparent);
+  transform: translate(-50%, -50%);
+  pointer-events: none; /* الرسم بيمرق من تحتها... */
+}
+
+.m-empty button {
+  pointer-events: auto; /* ...إلا الزر */
+}
+
+.m-empty strong {
+  font-size: 19px;
+}
+
+.m-empty span,
+.m-empty small {
+  color: var(--muted);
+}
+
+/* وقت تسحب صورة فوق مساحة العمل */
+.workspace.is-drop::after {
+  content: "فلّت الصورة هون";
+  position: fixed;
+  inset: 12px;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  border: 3px dashed var(--brand);
+  border-radius: 20px;
+  background-color: rgba(161, 156, 228, 0.18);
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+/* ========== التحديد والمقابض والخطوط ==========
+   كلهن مقسومين على --zoom، حتى يضلّو بنفس الحجم عالشاشة مهما كبّرت */
+.m-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.m-sel {
+  position: absolute;
+  outline: calc(2px / var(--zoom)) solid #6d5cff;
+}
+
+.m-sel.is-locked {
+  outline-style: dashed;
+}
+
+.m-h {
+  position: absolute;
+  width: calc(11px / var(--zoom));
+  height: calc(11px / var(--zoom));
+  border: calc(1.5px / var(--zoom)) solid #6d5cff;
+  border-radius: calc(3px / var(--zoom));
+  background-color: #fff;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+}
+
+.m-h[data-h="nw"] { left: 0; top: 0; cursor: nwse-resize; }
+.m-h[data-h="n"] { left: 50%; top: 0; cursor: ns-resize; }
+.m-h[data-h="ne"] { left: 100%; top: 0; cursor: nesw-resize; }
+.m-h[data-h="e"] { left: 100%; top: 50%; cursor: ew-resize; }
+.m-h[data-h="se"] { left: 100%; top: 100%; cursor: nwse-resize; }
+.m-h[data-h="s"] { left: 50%; top: 100%; cursor: ns-resize; }
+.m-h[data-h="sw"] { left: 0; top: 100%; cursor: nesw-resize; }
+.m-h[data-h="w"] { left: 0; top: 50%; cursor: ew-resize; }
+
+/* القياس تحت التحديد */
+.m-size {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background-color: #6d5cff;
+  color: #fff;
+  font-family: var(--font);
+  font-size: 12px;
+  white-space: nowrap;
+  direction: ltr;
+  transform: translate(-50%, 8px) scale(calc(1 / var(--zoom)));
+  transform-origin: 50% 0;
+}
+
+/* الخطوط الوردية اللي بتطلع لما يلزق العنصر بشي */
+.m-guide {
+  position: absolute;
+  background-color: #ff3d7f;
+}
+
+.m-guide.v {
+  top: 0;
+  bottom: 0;
+  width: calc(1px / var(--zoom));
+}
+
+.m-guide.h {
+  left: 0;
+  right: 0;
+  height: calc(1px / var(--zoom));
+}
+
+/* ========== 3D: العناصر طبقات فوق الصفحة ========== */
+/* منصغّر من الزاوية (متل العادي)، بعدين منروح لنص الصفحة، منميّل، ومنرجع.
+   هيك الصفحة بتميل حوالين نصها وبتضل بمكانها */
+.m-wrap.is-3d .artboard {
+  overflow: visible;
+  transform: scale(var(--zoom)) translate(50%, 50%) rotateX(52deg) rotateZ(-24deg) scale(0.8) translate(-50%, -50%);
+  transform-style: preserve-3d;
+}
+
+.m-wrap.is-3d .m-el {
+  transform: translateZ(calc((var(--z) + 1) * 28px));
+}
+
+.m-wrap.is-3d .m-ui {
+  display: none;
+}
+
+/* وقت أخد الصورة */
+.artboard.is-exporting,
+.artboard.is-exporting .m-el {
+  transition: none;
+}
+
+/* ========== زر + ========== */
+.m-fab-box {
+  position: absolute;
+  bottom: 20px;
+  inset-inline-start: 20px;
+  z-index: 10;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.m-fab {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--ink);
+  color: var(--on-ink);
+  box-shadow: 0 12px 28px -8px rgba(28, 25, 56, 0.55);
+  cursor: pointer;
+  transition: transform 200ms ease, background-color 150ms ease;
+}
+
+.m-fab:hover {
+  background-color: var(--ink-hover);
+}
+
+.m-fab[aria-expanded="true"] {
+  transform: rotate(45deg);
+}
+
+.m-fab svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+}
+
+.m-menu {
+  min-width: 200px;
+  padding: 6px;
+  display: grid;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background-color: var(--surface);
+  box-shadow: 0 16px 40px -12px rgba(28, 25, 56, 0.35);
+}
+
+.m-menu button {
+  min-height: 44px;
+  padding-inline: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.m-menu button:hover,
+.m-menu button:focus-visible {
+  background-color: var(--brand-soft);
+}
+
+.m-menu span {
+  flex: 1;
+}
+
+.m-menu svg,
+.m-tool svg,
+.layer-ic svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+kbd {
+  min-width: 22px;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--bg);
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ========== الشريط تحت (رجوع وتكبير) ========== */
+.m-bar {
+  position: absolute;
+  bottom: 20px;
+  inset-inline-end: 20px;
+  z-index: 10;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--surface);
+  box-shadow: 0 8px 24px -10px rgba(28, 25, 56, 0.35);
+}
+
+.m-bar-sep {
+  width: 1px;
+  height: 20px;
+  margin-inline: 4px;
+  background-color: var(--border);
+}
+
+.m-zoom-val {
+  min-width: 48px;
+  font-size: 14px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.m-fit {
+  min-height: 36px;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.m-fit:hover {
+  background-color: var(--brand-soft);
+}
+
+/* ========== اللوحة: الأدوات ========== */
+.m-tools {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.m-tool {
+  position: relative;
+  min-height: 64px;
+  padding: 8px 4px;
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.m-tool:hover {
+  background-color: var(--brand-soft);
+}
+
+.m-tool[aria-pressed="true"] {
+  border-color: var(--ink);
+  background-color: var(--ink);
+  color: var(--on-ink);
+}
+
+.m-tool kbd {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+  min-width: 0;
+  padding: 0 4px;
+  font-size: 10px;
+}
+
+.m-tool[aria-pressed="true"] kbd {
+  border-color: transparent;
+  background-color: rgba(255, 255, 255, 0.16);
+  color: var(--on-ink);
+}
+
+/* ========== اللوحة: العنصر المختار ========== */
+.insp {
+  display: grid;
+  gap: 16px;
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.num {
+  min-height: 40px;
+  padding-inline: 10px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.num:focus-within {
+  border-color: var(--ink);
+}
+
+.num input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  direction: ltr;
+  text-align: right;
+  outline: none;
+}
+
+.icon-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.icon-row .icon-btn {
+  border: 1px solid var(--border);
+}
+
+.icon-btn[aria-pressed="true"] {
+  background-color: var(--ink);
+  color: var(--on-ink);
+}
+
+.color-line {
+  display: grid;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sw {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.sw[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink);
+}
+
+.sw-none {
+  background: linear-gradient(135deg, #fff 45%, #e5484d 45%, #e5484d 55%, #fff 55%);
+}
+
+/* القطّارة */
+.sw-pick {
+  display: grid;
+  place-items: center;
+  background-color: var(--surface);
+  color: var(--ink);
+}
+
+.sw-pick svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sw-pick:hover {
+  background-color: var(--brand-soft);
+}
+
+/* اختيار الأيقونة */
+.ico-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.ico-pick {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.ico-pick:hover {
+  background-color: var(--brand-soft);
+}
+
+.ico-pick[aria-pressed="true"] {
+  border-color: var(--ink);
+  background-color: var(--ink);
+  color: var(--on-ink);
+}
+
+.ico-pick svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.grad-box {
+  display: grid;
+  gap: 10px;
+}
+
+/* الطبقات: 5 أزرار، فمنصغّرها شوي */
+#m-layers .icon-btn {
+  width: 30px;
+}
+
+.sw-input {
+  width: 30px;
+  height: 30px;
+  padding: 1px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: var(--surface);
+  cursor: pointer;
+}
+
+.layer-ic {
+  width: 28px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.shortcuts {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  list-style: none;
+  font-size: 14px;
+}
+
+.shortcuts li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* ========== الشاشات الصغيرة ========== */
+@media (max-width: 900px) {
+  .m-wrap {
+    height: 70vh;
+  }
+
+  .m-canvas {
+    padding: 12px;
+  }
+}
